@@ -1,6 +1,7 @@
 import express from 'express'
 import mongoose from 'mongoose'
 import dotenv from 'dotenv'
+import Thing from './models/thing.js'
 
 dotenv.config()
 
@@ -25,42 +26,54 @@ app.use((req, res, next) => {
     next()
 })
 
+
+// Route pour ajouter un objet a la base des donnees
+
 app.post('/api/stuff', (req, res, next) => {
-    console.log(req.body)
-    res.status(201).json({
-        message: 'Objet cree avec succes',
+    console.log('Contenu recu: ', req.body)
+    delete req.body._id
+    const thing = new Thing({
+        ...req.body
     })
+    thing.save()
+        .then(() => res.status(201).json({ message: 'Objet cree avec succes' }))
+        .catch(error => {
+            console.error('Erreur lors de la sauvegarde:', error)
+            res.status(400).json({ 
+                error: error.message,
+                details: error.errors
+            })
+        })
 })
 
-app.get('/api/stuff', (req, res, next) => {
-    const stuff = [
-        {
-            _id: 'odewur',
-            title: 'Mon premier objet',
-            description: 'Les infos de mon premier objet',
-            imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-            price: 4900,
-            userId: 'oiwrfd'
-        },
-        {
-            _id: 'odewur',
-            title: 'Mon deuxieme objet',
-            description: 'Les infos de mon deuxieme objet',
-            imageUrl: 'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
-            price: 2400,
-            userId: 'oiwret'
-        },
-        {
-            _id: 'odewur',
-            title: 'Mon troisieme objet',
-            description: 'Les infos de mon troisieme objet',
-            imageUrl: 'https://fakestoreapi.com/img/71li-ujtlUL._AC_UX679_.jpg',
-            price: 3500,
-            userId: 'eeornd'
-        },
-    ]
+// Route pour recuperer un objet
 
-    res.status(200).json(stuff)
+app.get('/api/stuff/:id', (req, res, next) => {
+    const id = req.params.id
+    Thing.findOne({_id: id})
+        .then(thing => {
+            console.log("L'objet recu: ", thing)
+            res.status(200).json(thing)
+        })
+        .catch(error => {
+            console.log('Une erreur est survenue lors de la recuperation de l\'objet ', error)
+            res.status(404).json({ 
+                error: error.message,
+                details: error.errors,
+            })
+        })
 })
+
+// Route pour recuperer l'ensemble des objets
+
+app.use('/api/stuff', (req, res, next) => {
+    Thing.find()
+        .then(things => {
+            console.log('les objets recus ', things)
+            res.status(200).json(things)
+        })
+        .catch(error => res.status(400).json({ error }))
+})
+
 
 export default app
