@@ -1,6 +1,20 @@
 import express from 'express'
+import mongoose from 'mongoose'
+import dotenv from 'dotenv'
+
+dotenv.config()
 
 const app = express()
+
+mongoose.connect(
+    process.env.MONGODB_URI,
+    {
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+    })
+    .then(() => console.log('Connexion a mongoDB reussie'))
+    .catch((e) => console.log('Connexion a mongoDB echouee ', e))
+
 
 app.use(express.json())
 
