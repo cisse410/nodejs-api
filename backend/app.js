@@ -26,11 +26,9 @@ app.use((req, res, next) => {
     next()
 })
 
-
 // Route pour ajouter un objet a la base des donnees
 
 app.post('/api/stuff', (req, res, next) => {
-    console.log('Contenu recu: ', req.body)
     delete req.body._id
     const thing = new Thing({
         ...req.body
@@ -46,13 +44,42 @@ app.post('/api/stuff', (req, res, next) => {
         })
 })
 
+// Route pour modifier un objet
+
+app.put('/api/stuff/:id', (req, res, next) => {
+    const id = req.params.id
+    Thing.updateOne({ _id: id }, { ...req.body, _id: id })
+            .then(() => res.status(200).json({ message: 'Objet modifie' }))
+            .catch(error => {
+                console.log('Une erreur est survenue: ', error)
+                res.status(400).json({ 
+                    error: error.message,
+                    details: error.errors,
+                })
+            })
+})
+
+// Route pour supprimer un objet
+
+app.delete('/api/stuff/:id', (req, res, next) => {
+    const id = req.params.id
+    Thing.deleteOne({ _id: id })
+            .then(() => res.status(200).json({ message: 'Objet supprime avec succes'}))
+            .catch(error => {
+                console.log('Une erreur est survenue: ', error)
+                res.status(400).json({
+                    error: error.message,
+                    details: error.errors,
+                })
+            })
+})
+
 // Route pour recuperer un objet
 
 app.get('/api/stuff/:id', (req, res, next) => {
     const id = req.params.id
     Thing.findOne({_id: id})
         .then(thing => {
-            console.log("L'objet recu: ", thing)
             res.status(200).json(thing)
         })
         .catch(error => {
@@ -68,11 +95,16 @@ app.get('/api/stuff/:id', (req, res, next) => {
 
 app.use('/api/stuff', (req, res, next) => {
     Thing.find()
-        .then(things => {
-            console.log('les objets recus ', things)
-            res.status(200).json(things)
+    .then(things => {
+        res.status(200).json(things)
         })
-        .catch(error => res.status(400).json({ error }))
+        .catch(error => {
+            console.log('Une erreur est survenue: ', error)
+            res.status(400).json({
+                error: error.message,
+                details: error.errors,
+            })
+        })
 })
 
 
