@@ -1,5 +1,6 @@
 import User from "../models/user.js"
 import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
 
 export const signup = (req, res, next) => {
     bcrypt.hash(req.body.password, 10)
@@ -40,9 +41,13 @@ export const login = (req, res, next) => {
                                 res.status(401).json({ message: "Email ou Mot de passe incorrect" })
                             } else {
                                 res.status(200).json({
+                                    message: 'Content de vous revoir !',
                                     userId: user._id,
-                                    // Todo: implementation de la creation d'un token
-                                    token: 'TOKEN'
+                                    token: jwt.sign(
+                                        { userId: user._id },
+                                        'RANDOM_SECRET_TOKEN',
+                                        { expiresIn: '24h' },
+                                    )
                                 })
                             }
                         })
