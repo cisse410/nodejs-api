@@ -1,13 +1,13 @@
 import express from 'express'
 import { createThing, deleteThing, getAllThings, getOneThing, modifyThing } from '../controllers/thingController.js'
 
-const router = express.Router()
+const thingRoutes = express.Router()
 
-router.post('/', createThing)
-router.put('/:id', modifyThing)
-router.delete('/:id', deleteThing)
-router.get('/:id', getOneThing)
-router.get('/', getAllThings)
+thingRoutes.post('/', createThing)
+thingRoutes.put('/:id', modifyThing)
+thingRoutes.delete('/:id', deleteThing)
+thingRoutes.get('/:id', getOneThing)
+thingRoutes.get('/', getAllThings)
 
 
-export default router
+export default thingRoutes

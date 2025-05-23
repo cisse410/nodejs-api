@@ -1,7 +1,8 @@
 import dotenv from 'dotenv'
 import express from 'express'
 import mongoose from 'mongoose'
-import router from './routes/thingRoutes.js'
+import thingRoutes from './routes/thingRoutes.js'
+import userRoutes from './routes/userRoutes.js'
 
 dotenv.config()
 
@@ -26,6 +27,7 @@ app.use((req, res, next) => {
     next()
 })
 
-app.use('/api/stuff', router)
+app.use('/api/stuff', thingRoutes)
+app.use('/api/auth', userRoutes)
 
 export default app
