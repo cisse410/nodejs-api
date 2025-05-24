@@ -81,4 +81,10 @@ Le serveur démarrera sur `http://localhost:3000`
 
 ## Crédits
 
-La partie frontend de ce projet est basée sur le code du cours "Passez au Full Stack avec Node.js, Express et MongoDB" d'OpenClassrooms, disponible sur [ce dépôt](https://openclassrooms.com/fr/courses/6390246-passez-au-fullstack-avec-node-js-express-et-mongodb).
+La partie frontend de ce projet est basée sur le code du cours "Passez au Full Stack avec Node.js, Express et MongoDB" d'OpenClassrooms, disponible sur [ce dépôt](https://github.com/OpenClassrooms-Student-Center/go-fullstack-v3-fr.git).
+
+## Licence
+
+Ce projet est sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
+
+La partie frontend, étant un fork du projet OpenClassrooms, est soumise à la licence originale du projet OpenClassrooms.
