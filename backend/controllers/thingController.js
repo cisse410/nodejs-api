@@ -1,57 +1,66 @@
 import Thing from '../models/thing.js'
+import fs from 'fs'
 
 export const createThing = (req, res, next) => {
-    delete req.body._id
+    const thingObject = JSON.parse(req.body.thing)
+    delete thingObject._id
+    delete thingObject.userId
     const thing = new Thing({
-        title: req.body.title,
-        description: req.body.description,
-        imageUrl: req.body.imageUrl,
-        price: req.body.price,
-        userId: req.body.userId,
+        ...thingObject,
+        userId: req.auth.userId,
+        imageUrl: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`
     })
+
     thing.save()
         .then(() => res.status(201).json({ message: 'Objet cree avec succes' }))
         .catch(error => {
-            console.error('Erreur lors de la sauvegarde:', error)
-            res.status(400).json({ 
+            console.log('Une erreur est survenue')
+            res.status(401).json({
                 error: error.message,
-                details: error.errors
+                details: error.errors,
             })
         })
 }
 
 export const modifyThing = (req, res, next) => {
-    const id = req.params.id
-    const thing = new Thing({
-        _id: id,
-        title: req.body.title,
-        description: req.body.description,
-        imageUrl: req.body.imageUrl,
-        price: req.body.price,
-        userId: req.body.userId
-    })
-    Thing.updateOne({ _id: id }, thing)
-            .then(() => res.status(200).json({ message: 'Objet modifie' }))
-            .catch(error => {
-                console.log('Une erreur est survenue: ', error)
-                res.status(400).json({ 
-                    error: error.message,
-                    details: error.errors,
-                })
+    const thingObject = req.file ? {
+        ...JSON.parse(req.body.thing),
+        imageUrl: `${req.protocol}://${req.get('host')}/images/${req.file.filename}`
+    } : {...req.body}
+
+    delete thingObject._userId;
+    Thing.findOne({_id: req.params.id})
+        .then((thing) => {
+                if (thing.userId != req.auth.userId) {
+                    res.status(401).json({ message : 'Vous n\'êtes pas autorisé'});
+                } else {
+                    Thing.updateOne({ _id: req.params.id}, { ...thingObject, _id: req.params.id})
+                    .then(() => res.status(200).json({message : 'Objet modifié!'}))
+                    .catch(error => res.status(401).json({ error }));
+                }
             })
+            .catch((error) => {
+                res.status(400).json({ error });
+        });
 }
 
 export const deleteThing = (req, res, next) => {
-    const id = req.params.id
-    Thing.deleteOne({ _id: id })
-            .then(() => res.status(200).json({ message: 'Objet supprime avec succes'}))
-            .catch(error => {
-                console.log('Une erreur est survenue: ', error)
-                res.status(400).json({
-                    error: error.message,
-                    details: error.errors,
-                })
+    Thing.findOne({ _id: req.params.id})
+        .then(thing => {
+                if (thing.userId != req.auth.userId) {
+                    res.status(401).json({message: 'Vous n\'êtes pas autorisé'});
+                } else {
+                    const filename = thing.imageUrl.split('/images/')[1];
+                    fs.unlink(`images/${filename}`, () => {
+                        Thing.deleteOne({_id: req.params.id})
+                            .then(() => { res.status(200).json({message: 'Objet supprimé !'})})
+                            .catch(error => res.status(401).json({ error }));
+                    });
+                }
             })
+            .catch( error => {
+                res.status(500).json({ error });
+        });
 }
 
 export const getOneThing = (req, res, next) => {
